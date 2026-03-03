@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Shortener</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-labelledby="page-title">
+        <div class="masthead">
+          <div>
+            <p class="eyebrow">Ahzum Links</p>
+            <h1 id="page-title">URL Shortener</h1>
+          </div>
+          <div class="status" id="api-status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="api-status-text">Checking API</span>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <form class="shorten-panel" id="shorten-form">
+            <label for="url-input">Destination URL</label>
+            <div class="input-row">
+              <input id="url-input" name="url" type="url" placeholder="https://example.com/long-link" autocomplete="url">
+              <button type="submit">Shorten</button>
+            </div>
+            <p class="result" id="form-result" aria-live="polite">API status appears here.</p>
+          </form>
+
+          <section class="metrics-panel" aria-label="Project status">
+            <div>
+              <span class="metric-label">Backend</span>
+              <strong id="backend-state">Starting</strong>
+            </div>
+            <div>
+              <span class="metric-label">Version</span>
+              <strong>v1</strong>
+            </div>
+            <div>
+              <span class="metric-label">Phase</span>
+              <strong>1</strong>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

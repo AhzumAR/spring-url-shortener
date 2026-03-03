@@ -1,0 +1,57 @@
+# URL Shortener with Analytics
+
+Production-minded URL shortener built with Java 21, Spring Boot, Maven, PostgreSQL, JWT authentication, analytics, Docker, and JUnit.
+
+## Current Phase
+
+Phase 1 is the active baseline:
+
+- Java/Spring Boot project scaffold.
+- `DESIGN.md` and `PROJECT_PLAN.md`.
+- API health endpoint.
+- Small static frontend.
+- Docker and CI scaffolding.
+- JUnit smoke tests.
+
+## Run Locally
+
+```bash
+./mvnw spring-boot:run
+```
+
+Then open:
+
+- Frontend: `http://localhost:8080`
+- API health: `http://localhost:8080/api/v1/health`
+- Actuator health: `http://localhost:8080/actuator/health`
+
+## Test
+
+```bash
+./mvnw verify
+```
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+The app is exposed on `http://localhost:8080`. PostgreSQL is included now so Phase 2 can wire persistence without reshaping local development.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["HTML/CSS/JS frontend"] --> API["Spring Boot REST API"]
+    API --> DB["PostgreSQL"]
+    API --> Redis["Redis cache and rate limiter"]
+    API --> JWT["Spring Security JWT"]
+    API --> Analytics["Analytics queries"]
+```
+
+Redis is planned for Phase 8.
+
+## Roadmap
+
+See `PROJECT_PLAN.md` for the full phase plan and `DESIGN.md` for endpoint, schema, auth, and algorithm decisions.
