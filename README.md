@@ -15,6 +15,14 @@ Phase 1 is the active baseline:
 
 ## Run Locally
 
+Start PostgreSQL first:
+
+```bash
+docker compose up -d postgres
+```
+
+Then run the app:
+
 ```bash
 ./mvnw spring-boot:run
 ```

@@ -236,7 +236,7 @@ Table: `clicks`
 | `id` | UUID | Primary key |
 | `url_id` | UUID | Foreign key to `short_urls.id` |
 | `clicked_at` | TIMESTAMPTZ | Not null, indexed |
-| `ip_address` | INET | Store client IP when available |
+| `ip_address` | VARCHAR(45) | Store IPv4 or IPv6 client IP when available |
 | `user_agent` | TEXT | Raw user-agent |
 | `referrer` | TEXT | Raw referrer header |
 | `country` | VARCHAR(2) | ISO country code when available |

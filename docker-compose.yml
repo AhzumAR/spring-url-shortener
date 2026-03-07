@@ -6,6 +6,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-url_shortener}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-url_shortener}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-url_shortener_dev}
     depends_on:
       postgres:
         condition: service_healthy
