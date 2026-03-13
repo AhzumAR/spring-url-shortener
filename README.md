@@ -60,6 +60,28 @@ flowchart LR
 
 Redis is planned for Phase 8.
 
+## API Examples
+
+Create a short URL:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/urls \
+  -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://example.com/long/path"}'
+```
+
+Resolve URL metadata:
+
+```bash
+curl http://localhost:8080/api/v1/urls/{shortCode}
+```
+
+Follow a redirect:
+
+```bash
+curl -i http://localhost:8080/{shortCode}
+```
+
 ## Roadmap
 
 See `PROJECT_PLAN.md` for the full phase plan and `DESIGN.md` for endpoint, schema, auth, and algorithm decisions.

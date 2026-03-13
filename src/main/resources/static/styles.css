@@ -159,6 +159,12 @@ button:hover {
   color: var(--muted);
 }
 
+.result a {
+  color: var(--accent-strong);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
 .metrics-panel {
   display: grid;
   gap: 16px;

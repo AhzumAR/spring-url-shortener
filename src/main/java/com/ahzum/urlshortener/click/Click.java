@@ -66,6 +66,10 @@ public class Click {
         this.browser = browser;
     }
 
+    public static Click captured(ShortUrl shortUrl, String ipAddress, String userAgent, String referrer) {
+        return new Click(shortUrl, ipAddress, userAgent, referrer, null, null, null);
+    }
+
     @PrePersist
     void prePersist() {
         if (clickedAt == null) {
