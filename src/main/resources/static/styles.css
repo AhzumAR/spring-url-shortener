@@ -96,19 +96,35 @@ h1 {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.8fr);
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.4fr) minmax(220px, 0.7fr);
   gap: 18px;
   align-items: stretch;
 }
 
+.account-panel,
 .shorten-panel,
-.metrics-panel {
+.metrics-panel,
+.links-panel {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 18px;
 }
 
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
 .shorten-panel label,
+.account-form label,
 .metric-label {
   display: block;
   color: var(--muted);
@@ -117,9 +133,20 @@ h1 {
   margin-bottom: 8px;
 }
 
+.account-form {
+  display: grid;
+  gap: 10px;
+}
+
 .input-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
@@ -153,6 +180,16 @@ button:hover {
   background: var(--accent-strong);
 }
 
+.secondary-button {
+  background: #eef4f0;
+  color: var(--accent-strong);
+  border: 1px solid var(--line);
+}
+
+.secondary-button:hover {
+  background: #dfeae5;
+}
+
 .result {
   min-height: 24px;
   margin: 14px 0 0;
@@ -175,6 +212,38 @@ button:hover {
   display: block;
   font-size: 1.35rem;
   letter-spacing: 0;
+}
+
+.links-panel {
+  margin-top: 18px;
+}
+
+.links-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.links-list li {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fbfcfa;
+}
+
+.links-list a {
+  color: var(--accent-strong);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.links-list span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {

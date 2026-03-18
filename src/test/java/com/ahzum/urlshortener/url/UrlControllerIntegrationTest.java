@@ -1,7 +1,9 @@
 package com.ahzum.urlshortener.url;
 
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -9,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.ahzum.urlshortener.click.ClickRepository;
 import com.ahzum.urlshortener.support.PostgresIntegrationTest;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,9 +33,15 @@ class UrlControllerIntegrationTest extends PostgresIntegrationTest {
     @Autowired
     private ClickRepository clickRepository;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @Test
     void createsFetchesAndRedirectsShortUrl() throws Exception {
+        String token = registerAndLogin("owner-one@example.com");
+
         String response = mockMvc.perform(post("/api/v1/urls")
+                        .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"originalUrl\":\"https://example.com/long/path\"}"))
                 .andExpect(status().isCreated())
@@ -58,10 +68,68 @@ class UrlControllerIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void rejectsInvalidOriginalUrl() throws Exception {
+        String token = registerAndLogin("invalid-url-owner@example.com");
+
         mockMvc.perform(post("/api/v1/urls")
+                        .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"originalUrl\":\"ftp://example.com/file\"}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value("originalUrl must use http or https"));
+    }
+
+    @Test
+    void requiresAuthenticationToCreateUrl() throws Exception {
+        mockMvc.perform(post("/api/v1/urls")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"originalUrl\":\"https://example.com/no-auth\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void listsAndDeletesOnlyOwnedUrls() throws Exception {
+        String ownerToken = registerAndLogin("owner-two@example.com");
+        String otherToken = registerAndLogin("other-user@example.com");
+
+        String response = mockMvc.perform(post("/api/v1/urls")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"originalUrl\":\"https://example.com/owned\"}"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String shortCode = objectMapper.readTree(response).get("shortCode").asText();
+
+        mockMvc.perform(get("/api/v1/urls/me").header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].shortCode").value(shortCode));
+
+        mockMvc.perform(delete("/api/v1/urls/{shortCode}", shortCode).header("Authorization", "Bearer " + otherToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/v1/urls/{shortCode}", shortCode).header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/urls/{shortCode}", shortCode))
+                .andExpect(status().isNotFound());
+    }
+
+    private String registerAndLogin(String email) throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"password123\"}"))
+                .andExpect(status().isCreated());
+
+        String loginResponse = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"password123\"}"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonNode json = objectMapper.readTree(loginResponse);
+        return json.get("accessToken").asText();
     }
 }

@@ -21,6 +21,26 @@
         </div>
 
         <div class="tool-grid">
+          <section class="account-panel" aria-label="Account">
+            <div class="panel-heading">
+              <h2>Account</h2>
+              <button class="secondary-button" type="button" id="logout-button" hidden>Logout</button>
+            </div>
+            <form class="account-form" id="auth-form">
+              <label for="email-input">Email</label>
+              <input id="email-input" name="email" type="email" autocomplete="email" placeholder="user@example.com">
+
+              <label for="password-input">Password</label>
+              <input id="password-input" name="password" type="password" autocomplete="current-password" placeholder="password123">
+
+              <div class="button-row">
+                <button type="submit" data-action="login">Login</button>
+                <button class="secondary-button" type="submit" data-action="register">Register</button>
+              </div>
+            </form>
+            <p class="result" id="auth-result" aria-live="polite">Sign in to create short links.</p>
+          </section>
+
           <form class="shorten-panel" id="shorten-form">
             <label for="url-input">Destination URL</label>
             <div class="input-row">
@@ -45,6 +65,14 @@
             </div>
           </section>
         </div>
+
+        <section class="links-panel" aria-label="My links">
+          <div class="panel-heading">
+            <h2>My Links</h2>
+            <button class="secondary-button" type="button" id="refresh-links-button">Refresh</button>
+          </div>
+          <ul class="links-list" id="links-list"></ul>
+        </section>
       </section>
     </main>
 

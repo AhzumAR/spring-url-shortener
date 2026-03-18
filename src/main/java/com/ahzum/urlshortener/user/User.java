@@ -70,4 +70,8 @@ public class User {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
+    public void updatePassword(String hashedPassword) {
+        this.hashedPassword = hashedPassword;
+    }
 }

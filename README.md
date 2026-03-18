@@ -62,10 +62,23 @@ Redis is planned for Phase 8.
 
 ## API Examples
 
+Register and log in:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"user@example.com","password":"password123"}'
+
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"user@example.com","password":"password123"}'
+```
+
 Create a short URL:
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/urls \
+  -H 'Authorization: Bearer {token}' \
   -H 'Content-Type: application/json' \
   -d '{"originalUrl":"https://example.com/long/path"}'
 ```
