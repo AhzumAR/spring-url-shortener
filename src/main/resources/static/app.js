@@ -9,6 +9,8 @@ const result = document.querySelector("#form-result");
 const input = document.querySelector("#url-input");
 const linksList = document.querySelector("#links-list");
 const refreshLinksButton = document.querySelector("#refresh-links-button");
+const analyticsSummary = document.querySelector("#analytics-summary");
+const analyticsGrid = document.querySelector("#analytics-grid");
 
 const tokenKey = "url-shortener-token";
 const emailKey = "url-shortener-email";
@@ -54,6 +56,7 @@ logoutButton.addEventListener("click", () => {
   localStorage.removeItem(emailKey);
   renderAuthState();
   renderLinks([]);
+  renderAnalytics(null);
 });
 
 refreshLinksButton.addEventListener("click", () => {
@@ -97,6 +100,7 @@ async function authenticate(action) {
     localStorage.setItem(emailKey, email.toLowerCase());
     renderAuthState();
     await loadMyLinks();
+    renderAnalytics(null);
   } catch (error) {
     authResult.textContent = error.message;
   }
@@ -167,6 +171,7 @@ async function loadMyLinks() {
     localStorage.removeItem(emailKey);
     renderAuthState();
     renderLinks([]);
+    renderAnalytics(null);
     return;
   }
 
@@ -198,9 +203,81 @@ function renderLinks(links) {
     const destination = document.createElement("span");
     destination.textContent = shortUrl.originalUrl;
 
-    item.append(shortLink, destination);
+    const analyticsButton = document.createElement("button");
+    analyticsButton.className = "secondary-button analytics-button";
+    analyticsButton.type = "button";
+    analyticsButton.textContent = "Analytics";
+    analyticsButton.addEventListener("click", () => {
+      loadAnalytics(shortUrl.shortCode);
+    });
+
+    item.append(shortLink, destination, analyticsButton);
     linksList.append(item);
   }
+}
+
+async function loadAnalytics(shortCode) {
+  const token = localStorage.getItem(tokenKey);
+  if (!token) {
+    analyticsSummary.textContent = "Sign in to view analytics.";
+    return;
+  }
+
+  const response = await fetch(`/api/v1/urls/${shortCode}/analytics`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const payload = await response.json();
+  if (!response.ok) {
+    analyticsSummary.textContent = payload.message || "Could not load analytics";
+    return;
+  }
+  renderAnalytics(payload);
+}
+
+function renderAnalytics(analytics) {
+  analyticsGrid.textContent = "";
+  if (!analytics) {
+    analyticsSummary.textContent = "Select an owned link to view analytics.";
+    return;
+  }
+
+  analyticsSummary.textContent = `${analytics.shortCode} has ${analytics.totalClicks} total clicks.`;
+  analyticsGrid.append(
+    analyticsGroup("Last 30 Days", analytics.clicksByDay),
+    analyticsGroup("Referrers", analytics.topReferrers),
+    analyticsGroup("Countries", analytics.countries),
+    analyticsGroup("Devices", analytics.devices),
+    analyticsGroup("Browsers", analytics.browsers),
+  );
+}
+
+function analyticsGroup(title, rows) {
+  const group = document.createElement("section");
+  group.className = "analytics-group";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  group.append(heading);
+
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No data";
+    group.append(empty);
+    return group;
+  }
+
+  for (const row of rows) {
+    const line = document.createElement("p");
+    const label = document.createElement("span");
+    label.textContent = row.label;
+    const clicks = document.createElement("strong");
+    clicks.textContent = row.clicks;
+    line.append(label, clicks);
+    group.append(line);
+  }
+  return group;
 }
 
 function renderAuthState() {
@@ -220,3 +297,4 @@ function jsonHeaders() {
 refreshHealth();
 renderAuthState();
 loadMyLinks();
+renderAnalytics(null);

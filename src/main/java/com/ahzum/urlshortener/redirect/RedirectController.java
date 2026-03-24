@@ -1,5 +1,6 @@
 package com.ahzum.urlshortener.redirect;
 
+import com.ahzum.urlshortener.analytics.ClickMetadataEnricher;
 import com.ahzum.urlshortener.click.Click;
 import com.ahzum.urlshortener.common.ClientIpExtractor;
 import com.ahzum.urlshortener.url.ShortUrl;
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class RedirectController {
 
     private final ShortUrlService shortUrlService;
+    private final ClickMetadataEnricher clickMetadataEnricher;
 
-    public RedirectController(ShortUrlService shortUrlService) {
+    public RedirectController(ShortUrlService shortUrlService, ClickMetadataEnricher clickMetadataEnricher) {
         this.shortUrlService = shortUrlService;
+        this.clickMetadataEnricher = clickMetadataEnricher;
     }
 
     @GetMapping("/{shortCode:[A-Za-z0-9]{4,16}}")
@@ -28,7 +31,10 @@ public class RedirectController {
                 null,
                 ClientIpExtractor.extract(request),
                 request.getHeader(HttpHeaders.USER_AGENT),
-                request.getHeader(HttpHeaders.REFERER));
+                request.getHeader(HttpHeaders.REFERER),
+                clickMetadataEnricher.country(request),
+                clickMetadataEnricher.device(request.getHeader(HttpHeaders.USER_AGENT)),
+                clickMetadataEnricher.browser(request.getHeader(HttpHeaders.USER_AGENT)));
         ShortUrl shortUrl = shortUrlService.resolveForRedirect(shortCode, clickMetadata);
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(shortUrl.getOriginalUrl()))

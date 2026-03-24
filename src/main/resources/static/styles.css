@@ -104,7 +104,8 @@ h1 {
 .account-panel,
 .shorten-panel,
 .metrics-panel,
-.links-panel {
+.links-panel,
+.analytics-panel {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 18px;
@@ -218,6 +219,53 @@ button:hover {
   margin-top: 18px;
 }
 
+.analytics-panel {
+  margin-top: 18px;
+}
+
+.analytics-panel h2 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+
+.analytics-summary {
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.analytics-group {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  background: #fbfcfa;
+}
+
+.analytics-group h3 {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.analytics-group p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.analytics-button {
+  justify-self: start;
+  width: fit-content;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
 .links-list {
   list-style: none;
   margin: 0;
@@ -258,7 +306,8 @@ button:hover {
 
   .masthead,
   .tool-grid,
-  .input-row {
+  .input-row,
+  .analytics-grid {
     grid-template-columns: 1fr;
   }
 

@@ -98,7 +98,10 @@ public class ShortUrlService {
                 shortUrl,
                 clickMetadata.getIpAddress(),
                 clickMetadata.getUserAgent(),
-                clickMetadata.getReferrer()));
+                clickMetadata.getReferrer(),
+                clickMetadata.getCountry(),
+                clickMetadata.getDevice(),
+                clickMetadata.getBrowser()));
         return shortUrl;
     }
 }

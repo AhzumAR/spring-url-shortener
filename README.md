@@ -95,6 +95,13 @@ Follow a redirect:
 curl -i http://localhost:8080/{shortCode}
 ```
 
+View analytics for an owned URL:
+
+```bash
+curl http://localhost:8080/api/v1/urls/{shortCode}/analytics \
+  -H 'Authorization: Bearer {token}'
+```
+
 ## Roadmap
 
 See `PROJECT_PLAN.md` for the full phase plan and `DESIGN.md` for endpoint, schema, auth, and algorithm decisions.

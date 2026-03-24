@@ -70,6 +70,17 @@ public class Click {
         return new Click(shortUrl, ipAddress, userAgent, referrer, null, null, null);
     }
 
+    public static Click captured(
+            ShortUrl shortUrl,
+            String ipAddress,
+            String userAgent,
+            String referrer,
+            String country,
+            String device,
+            String browser) {
+        return new Click(shortUrl, ipAddress, userAgent, referrer, country, device, browser);
+    }
+
     @PrePersist
     void prePersist() {
         if (clickedAt == null) {
