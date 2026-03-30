@@ -4,14 +4,12 @@ Production-minded URL shortener built with Java 21, Spring Boot, Maven, PostgreS
 
 ## Current Phase
 
-Phase 1 is the active baseline:
+Phase 6 is complete:
 
-- Java/Spring Boot project scaffold.
-- `DESIGN.md` and `PROJECT_PLAN.md`.
-- API health endpoint.
-- Small static frontend.
-- Docker and CI scaffolding.
-- JUnit smoke tests.
+- Authenticated URL creation, redirects, owner controls, and analytics.
+- PostgreSQL persistence with Flyway migrations.
+- JUnit integration tests backed by Testcontainers PostgreSQL.
+- JaCoCo coverage reporting with an 80% line and instruction coverage gate.
 
 ## Run Locally
 
@@ -38,6 +36,14 @@ Then open:
 ```bash
 ./mvnw verify
 ```
+
+Coverage report:
+
+```bash
+open target/site/jacoco/index.html
+```
+
+The Maven `verify` lifecycle enforces at least 80% line and instruction coverage.
 
 ## Docker
 
