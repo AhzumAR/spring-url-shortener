@@ -9,6 +9,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-url_shortener}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-url_shortener}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-url_shortener_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-url-shortener-secret-change-me-32-bytes-minimum}
     depends_on:
       postgres:
         condition: service_healthy

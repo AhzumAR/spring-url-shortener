@@ -34,3 +34,10 @@ management:
     health:
       probes:
         enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.ahzum.urlshortener: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%level service=${spring.application.name} thread=%thread logger=%logger{36} message=%msg%n"

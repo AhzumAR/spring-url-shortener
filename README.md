@@ -4,12 +4,13 @@ Production-minded URL shortener built with Java 21, Spring Boot, Maven, PostgreS
 
 ## Current Phase
 
-Phase 6 is complete:
+Phase 7 is complete:
 
 - Authenticated URL creation, redirects, owner controls, and analytics.
 - PostgreSQL persistence with Flyway migrations.
 - JUnit integration tests backed by Testcontainers PostgreSQL.
 - JaCoCo coverage reporting with an 80% line and instruction coverage gate.
+- Docker deployment, health/readiness checks, CI Docker build, and request logging.
 
 ## Run Locally
 
@@ -29,6 +30,8 @@ Then open:
 
 - Frontend: `http://localhost:8080`
 - API health: `http://localhost:8080/api/v1/health`
+- Platform health: `http://localhost:8080/health`
+- Readiness: `http://localhost:8080/ready`
 - Actuator health: `http://localhost:8080/actuator/health`
 
 ## Test
@@ -48,10 +51,15 @@ The Maven `verify` lifecycle enforces at least 80% line and instruction coverage
 ## Docker
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
 
-The app is exposed on `http://localhost:8080`. PostgreSQL is included now so Phase 2 can wire persistence without reshaping local development.
+The app is exposed on `http://localhost:8080`. PostgreSQL is included, and Compose passes the database and JWT settings from `.env`.
+
+## Deployment
+
+See `DEPLOYMENT.md` for Railway, Render, and Fly.io deployment notes. A live public URL can be added here after choosing the hosting platform.
 
 ## Architecture
 

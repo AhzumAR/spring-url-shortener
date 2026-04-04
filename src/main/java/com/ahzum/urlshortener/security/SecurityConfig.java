@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/app.js", "/styles.css", "/favicon.ico").permitAll()
+                        .requestMatchers("/health", "/ready").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/v1/health", "/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/urls/{shortCode:[A-Za-z0-9]{4,16}}").permitAll()
