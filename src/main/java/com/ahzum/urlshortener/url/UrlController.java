@@ -1,5 +1,8 @@
 package com.ahzum.urlshortener.url;
 
+import com.ahzum.urlshortener.common.ApiException;
+import com.ahzum.urlshortener.common.ClientIpExtractor;
+import com.ahzum.urlshortener.ratelimit.RateLimitService;
 import com.ahzum.urlshortener.url.dto.CreateShortUrlRequest;
 import com.ahzum.urlshortener.url.dto.ShortUrlResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -7,6 +10,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -24,9 +28,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class UrlController {
 
     private final ShortUrlService shortUrlService;
+    private final RateLimitService rateLimitService;
 
-    public UrlController(ShortUrlService shortUrlService) {
+    public UrlController(ShortUrlService shortUrlService, RateLimitService rateLimitService) {
         this.shortUrlService = shortUrlService;
+        this.rateLimitService = rateLimitService;
     }
 
     @PostMapping
@@ -34,6 +40,9 @@ public class UrlController {
             @Valid @RequestBody CreateShortUrlRequest request,
             @AuthenticationPrincipal Jwt jwt,
             HttpServletRequest servletRequest) {
+        if (!rateLimitService.allowCreate(ClientIpExtractor.extract(servletRequest))) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded for URL creation");
+        }
         ShortUrl shortUrl = shortUrlService.create(request, UUID.fromString(jwt.getSubject()));
         ShortUrlResponse response = ShortUrlResponse.from(shortUrl, publicShortUrl(servletRequest, shortUrl.getShortCode()));
         return ResponseEntity.created(URI.create(response.shortUrl())).body(response);

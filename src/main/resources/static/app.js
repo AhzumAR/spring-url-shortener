@@ -31,7 +31,7 @@ async function refreshHealth() {
     apiStatus.dataset.state = "online";
     apiStatusText.textContent = "API online";
     backendState.textContent = payload.status.toUpperCase();
-    result.textContent = "Backend is ready for Phase 1 checks.";
+    result.textContent = "Backend is ready for Phase 8 checks.";
   } catch (error) {
     apiStatus.dataset.state = "offline";
     apiStatusText.textContent = "API offline";

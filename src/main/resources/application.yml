@@ -5,6 +5,13 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/url_shortener}
     username: ${SPRING_DATASOURCE_USERNAME:url_shortener}
     password: ${SPRING_DATASOURCE_PASSWORD:url_shortener_dev}
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: ${SPRING_DATA_REDIS_TIMEOUT:500ms}
+      repositories:
+        enabled: false
   flyway:
     enabled: true
   jpa:
@@ -21,6 +28,8 @@ app:
     jwt:
       secret: ${JWT_SECRET:dev-only-url-shortener-secret-change-me-32-bytes-minimum}
       access-token-ttl: PT1H
+  rate-limit:
+    create-per-minute: ${CREATE_URL_RATE_LIMIT_PER_MINUTE:10}
 
 server:
   port: ${PORT:8080}

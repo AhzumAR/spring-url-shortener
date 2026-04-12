@@ -3,7 +3,7 @@ package com.ahzum.urlshortener.redirect;
 import com.ahzum.urlshortener.analytics.ClickMetadataEnricher;
 import com.ahzum.urlshortener.click.Click;
 import com.ahzum.urlshortener.common.ClientIpExtractor;
-import com.ahzum.urlshortener.url.ShortUrl;
+import com.ahzum.urlshortener.url.RedirectTarget;
 import com.ahzum.urlshortener.url.ShortUrlService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
@@ -35,9 +35,9 @@ public class RedirectController {
                 clickMetadataEnricher.country(request),
                 clickMetadataEnricher.device(request.getHeader(HttpHeaders.USER_AGENT)),
                 clickMetadataEnricher.browser(request.getHeader(HttpHeaders.USER_AGENT)));
-        ShortUrl shortUrl = shortUrlService.resolveForRedirect(shortCode, clickMetadata);
+        RedirectTarget target = shortUrlService.resolveForRedirect(shortCode, clickMetadata);
         return ResponseEntity.status(HttpStatus.FOUND)
-                .location(URI.create(shortUrl.getOriginalUrl()))
+                .location(URI.create(target.originalUrl()))
                 .build();
     }
 }

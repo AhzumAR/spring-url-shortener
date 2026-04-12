@@ -16,12 +16,13 @@ Versioned API routes use `/api/v1`. Redirects stay at the root so short links ar
 - Phase 3: URL creation and redirect lookup.
 - Phase 4: login/register and user-owned links.
 - Phase 5: analytics view.
+- Phase 8: OpenAPI link and performance-ready status.
 
 ## Endpoints
 
 ### System
 
-`GET /api/v1/health`
+`GET /api/v1/health` and `GET /health`
 
 Response `200 OK`:
 
@@ -32,11 +33,12 @@ Response `200 OK`:
 }
 ```
 
-Future deployment endpoints:
+Deployment endpoints:
 
-- `GET /health`
-- `GET /ready`
+- `GET /ready` checks PostgreSQL and returns `503` when dependencies are unavailable.
 - `GET /actuator/health`
+- `GET /actuator/health/liveness`
+- `GET /actuator/health/readiness`
 
 ### Authentication
 
@@ -272,7 +274,7 @@ Custom slugs can be added as a stretch goal with stricter validation and reserve
 
 ## Authentication
 
-Phase 4 will use Spring Security with JWT bearer tokens:
+Authentication uses Spring Security with JWT bearer tokens:
 
 - Passwords hashed with BCrypt.
 - `POST /api/v1/auth/login` returns an HMAC-signed JWT access token.
@@ -303,7 +305,17 @@ Spring Boot's default error handling can be used initially, then replaced with `
 - Web tests with MockMvc for controller behavior and status codes.
 - Integration tests with Testcontainers PostgreSQL for repositories and migrations.
 - Security tests for JWT verification and owner-only permissions.
-- Coverage reporting through JaCoCo in Phase 6.
+- Coverage reporting through JaCoCo with an 80% line and instruction coverage gate.
+
+## Performance
+
+- Redirect target lookups are cached in Redis as `url:redirect:{shortCode}` with a 10-minute TTL.
+- Cached redirect targets include the URL id, original URL, and expiration timestamp.
+- Successful redirects still write click analytics to PostgreSQL.
+- URL deletion evicts the redirect cache entry.
+- `POST /api/v1/urls` is rate limited to 10 requests per minute per client IP by default.
+- Redis failures fall back to in-memory rate limiting and database redirect lookup so local development can still run without Redis.
+- OpenAPI documentation is exposed at `/swagger-ui/index.html` and `/v3/api-docs`.
 
 ## Deployment Shape
 
@@ -311,7 +323,7 @@ Local:
 
 - Spring Boot app on port `8080`.
 - PostgreSQL through Docker Compose.
-- Redis added in Phase 8.
+- Redis through Docker Compose for redirect caching and rate limiting.
 
 Production:
 

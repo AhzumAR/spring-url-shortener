@@ -87,6 +87,28 @@ class UrlControllerIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void rateLimitsCreateRequestsPerClientIp() throws Exception {
+        String token = registerAndLogin("rate-limited-owner@example.com");
+
+        for (int i = 0; i < 10; i++) {
+            mockMvc.perform(post("/api/v1/urls")
+                            .header("Authorization", "Bearer " + token)
+                            .header("X-Forwarded-For", "203.0.113.10")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"originalUrl\":\"https://example.com/rate-limit-" + i + "\"}"))
+                    .andExpect(status().isCreated());
+        }
+
+        mockMvc.perform(post("/api/v1/urls")
+                        .header("Authorization", "Bearer " + token)
+                        .header("X-Forwarded-For", "203.0.113.10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"originalUrl\":\"https://example.com/rate-limit-over\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("Rate limit exceeded for URL creation"));
+    }
+
+    @Test
     void listsAndDeletesOnlyOwnedUrls() throws Exception {
         String ownerToken = registerAndLogin("owner-two@example.com");
         String otherToken = registerAndLogin("other-user@example.com");

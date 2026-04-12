@@ -25,6 +25,7 @@ public class ShortUrlService {
     private final ClickRepository clickRepository;
     private final UserRepository userRepository;
     private final Base62CodeGenerator codeGenerator;
+    private final RedirectTargetCache redirectTargetCache;
     private final Clock clock;
 
     public ShortUrlService(
@@ -32,11 +33,13 @@ public class ShortUrlService {
             ClickRepository clickRepository,
             UserRepository userRepository,
             Base62CodeGenerator codeGenerator,
+            RedirectTargetCache redirectTargetCache,
             Clock clock) {
         this.shortUrlRepository = shortUrlRepository;
         this.clickRepository = clickRepository;
         this.userRepository = userRepository;
         this.codeGenerator = codeGenerator;
+        this.redirectTargetCache = redirectTargetCache;
         this.clock = clock;
     }
 
@@ -55,7 +58,11 @@ public class ShortUrlService {
         for (int attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
             ShortUrl shortUrl = new ShortUrl(codeGenerator.generate(), originalUrl, owner, expiresAt);
             try {
-                return shortUrlRepository.saveAndFlush(shortUrl);
+                ShortUrl saved = shortUrlRepository.saveAndFlush(shortUrl);
+                redirectTargetCache.put(
+                        saved.getShortCode(),
+                        new RedirectTarget(saved.getId(), saved.getOriginalUrl(), saved.getExpiresAt()));
+                return saved;
             } catch (DataIntegrityViolationException exception) {
                 if (attempt == MAX_CODE_ATTEMPTS - 1) {
                     throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not generate a unique short code");
@@ -78,6 +85,7 @@ public class ShortUrlService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Only the owner can delete this short URL");
         }
         shortUrl.markDeleted();
+        redirectTargetCache.evict(shortUrl.getShortCode());
     }
 
     @Transactional(readOnly = true)
@@ -88,20 +96,29 @@ public class ShortUrlService {
     }
 
     @Transactional
-    public ShortUrl resolveForRedirect(String shortCode, Click clickMetadata) {
-        ShortUrl shortUrl = getActive(shortCode);
-        if (shortUrl.getExpiresAt() != null && !shortUrl.getExpiresAt().isAfter(Instant.now(clock))) {
+    public RedirectTarget resolveForRedirect(String shortCode, Click clickMetadata) {
+        RedirectTarget target = redirectTargetCache
+                .get(shortCode)
+                .orElseGet(() -> {
+                    RedirectTarget loaded = shortUrlRepository
+                            .findRedirectTargetByShortCode(shortCode)
+                            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Short URL was not found"));
+                    redirectTargetCache.put(shortCode, loaded);
+                    return loaded;
+                });
+        if (target.expiresAt() != null && !target.expiresAt().isAfter(Instant.now(clock))) {
+            redirectTargetCache.evict(shortCode);
             throw new ApiException(HttpStatus.GONE, "Short URL has expired");
         }
 
         clickRepository.save(Click.captured(
-                shortUrl,
+                shortUrlRepository.getReferenceById(target.id()),
                 clickMetadata.getIpAddress(),
                 clickMetadata.getUserAgent(),
                 clickMetadata.getReferrer(),
                 clickMetadata.getCountry(),
                 clickMetadata.getDevice(),
                 clickMetadata.getBrowser()));
-        return shortUrl;
+        return target;
     }
 }

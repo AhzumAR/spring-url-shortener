@@ -215,6 +215,15 @@ button:hover {
   letter-spacing: 0;
 }
 
+.metrics-panel a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.metrics-panel a:hover {
+  text-decoration: underline;
+}
+
 .links-panel {
   margin-top: 18px;
 }

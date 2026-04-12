@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This service is ready to deploy as a Dockerized Spring Boot API with PostgreSQL.
+This service is ready to deploy as a Dockerized Spring Boot API with PostgreSQL and Redis.
 
 ## Required Environment Variables
 
@@ -10,11 +10,15 @@ Set these in the deployment platform:
 SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<database>
 SPRING_DATASOURCE_USERNAME=<database-user>
 SPRING_DATASOURCE_PASSWORD=<database-password>
+SPRING_DATA_REDIS_HOST=<redis-host>
+SPRING_DATA_REDIS_PORT=6379
+SPRING_DATA_REDIS_TIMEOUT=500ms
 JWT_SECRET=<at-least-32-random-bytes>
+CREATE_URL_RATE_LIMIT_PER_MINUTE=10
 PORT=8080
 ```
 
-For Docker Compose, copy `.env.example` to `.env` and replace `JWT_SECRET` before starting the stack.
+For Docker Compose, copy `.env.example` to `.env` and replace `JWT_SECRET` before starting the stack. If Redis is not configured, the application falls back to database lookups and in-memory rate limiting, but production should run Redis.
 
 ## Health Checks
 
