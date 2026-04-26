@@ -8,6 +8,7 @@ import com.ahzum.urlshortener.url.ShortUrlService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,7 +36,9 @@ public class RedirectController {
                 clickMetadataEnricher.country(request),
                 clickMetadataEnricher.device(request.getHeader(HttpHeaders.USER_AGENT)),
                 clickMetadataEnricher.browser(request.getHeader(HttpHeaders.USER_AGENT)));
-        RedirectTarget target = shortUrlService.resolveForRedirect(shortCode, clickMetadata);
+        RedirectTarget target = HttpMethod.HEAD.matches(request.getMethod())
+                ? shortUrlService.getRedirectTarget(shortCode)
+                : shortUrlService.resolveForRedirect(shortCode, clickMetadata);
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(target.originalUrl()))
                 .build();

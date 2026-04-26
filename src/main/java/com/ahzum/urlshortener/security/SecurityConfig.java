@@ -32,13 +32,14 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/app.js", "/styles.css", "/favicon.ico").permitAll()
+                        .requestMatchers("/", "/index.html", "/app.js", "/styles.css", "/favicon.ico").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/health", "/ready").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/v1/health", "/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/urls/{shortCode:[A-Za-z0-9]{4,16}}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/{shortCode:[A-Za-z0-9]{4,16}}").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/{shortCode:[A-Za-z0-9]{4,16}}").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();

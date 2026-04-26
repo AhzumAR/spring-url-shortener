@@ -1,10 +1,14 @@
 package com.ahzum.urlshortener.url;
 
-import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +41,17 @@ class UrlControllerIntegrationTest extends PostgresIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
+    void servesStaticFrontendWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("index.html"));
+
+        mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ahzum Links")));
+    }
+
+    @Test
     void createsFetchesAndRedirectsShortUrl() throws Exception {
         String token = registerAndLogin("owner-one@example.com");
 
@@ -59,6 +74,10 @@ class UrlControllerIntegrationTest extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.shortCode").value(shortCode));
 
         mockMvc.perform(get("/{shortCode}", shortCode).header("User-Agent", "JUnit").header("Referer", "https://ref.example"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "https://example.com/long/path"));
+
+        mockMvc.perform(head("/{shortCode}", shortCode))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://example.com/long/path"));
 

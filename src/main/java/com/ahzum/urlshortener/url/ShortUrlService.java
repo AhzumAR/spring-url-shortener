@@ -97,6 +97,21 @@ public class ShortUrlService {
 
     @Transactional
     public RedirectTarget resolveForRedirect(String shortCode, Click clickMetadata) {
+        RedirectTarget target = getRedirectTarget(shortCode);
+
+        clickRepository.save(Click.captured(
+                shortUrlRepository.getReferenceById(target.id()),
+                clickMetadata.getIpAddress(),
+                clickMetadata.getUserAgent(),
+                clickMetadata.getReferrer(),
+                clickMetadata.getCountry(),
+                clickMetadata.getDevice(),
+                clickMetadata.getBrowser()));
+        return target;
+    }
+
+    @Transactional(readOnly = true)
+    public RedirectTarget getRedirectTarget(String shortCode) {
         RedirectTarget target = redirectTargetCache
                 .get(shortCode)
                 .orElseGet(() -> {
@@ -110,15 +125,6 @@ public class ShortUrlService {
             redirectTargetCache.evict(shortCode);
             throw new ApiException(HttpStatus.GONE, "Short URL has expired");
         }
-
-        clickRepository.save(Click.captured(
-                shortUrlRepository.getReferenceById(target.id()),
-                clickMetadata.getIpAddress(),
-                clickMetadata.getUserAgent(),
-                clickMetadata.getReferrer(),
-                clickMetadata.getCountry(),
-                clickMetadata.getDevice(),
-                clickMetadata.getBrowser()));
         return target;
     }
 }
